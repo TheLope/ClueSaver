@@ -29,6 +29,7 @@ import com.cluesaver.ids.ImplingJars;
 import com.cluesaver.ids.ScrollBox;
 import com.cluesaver.ids.ToaChest;
 import com.cluesaver.ids.TobChest;
+import com.cluesaver.ids.TfaChest;
 import com.google.inject.Provides;
 import java.awt.Color;
 import java.util.List;
@@ -48,6 +49,8 @@ import net.runelite.api.ItemContainer;
 import net.runelite.api.ItemID;
 import net.runelite.api.MenuAction;
 import net.runelite.api.MenuEntry;
+import net.runelite.api.NPC;
+import net.runelite.api.NPCComposition;
 import net.runelite.api.ObjectID;
 import net.runelite.api.Point;
 import net.runelite.api.Scene;
@@ -364,13 +367,24 @@ public class ClueSaverPlugin extends Plugin
 				|| config.saveDarkTotems()
 				|| config.saveGauntletRewardChests()
 				|| config.saveToaRewardsChests()
-				|| config.saveTobRewardsChests())
+				|| config.saveTobRewardsChests()
+				|| config.saveTfaRewardsChests())
 			{
 				MenuEntry entry = event.getMenuEntry();
 				int objectId = objectIdForEntry(entry);
 
 				// Consume clue method events
 				if (objectId != -1 && isEliteClueMethodToSave(objectId, entry.getOption()))
+				{
+					saveClue(event, ClueTier.ELITE);
+				}
+			}
+
+			// Consume npc events
+			if (config.saveTfaRewardsChests())
+			{
+				MenuEntry entry = event.getMenuEntry();
+				if (isEliteClueNpcMethodToSave(entry))
 				{
 					saveClue(event, ClueTier.ELITE);
 				}
@@ -455,7 +469,39 @@ public class ClueSaverPlugin extends Plugin
 			return true;
 		}
 
+		// Save TFA loot wheelbarrow (lobby)
+		if (config.saveTfaRewardsChests() && TfaChest.getObjectIds().contains(objectId)
+			&& menuOption.equals("Search"))
+		{
+			return true;
+		}
+
 		return false;
+	}
+
+	public boolean isEliteClueNpcMethodToSave(MenuEntry entry)
+	{
+		// Save Fractured Archive vault chests (NPCs)
+		String menuOption = entry.getOption();
+		if (!config.saveTfaRewardsChests() || !(menuOption.equals("Open") || menuOption.equals("Search")))
+		{
+			return false;
+		}
+
+		NPC npc = entry.getNpc();
+		if (npc == null)
+		{
+			return false;
+		}
+
+		if (TfaChest.getNpcIds().contains(npc.getId()))
+		{
+			return true;
+		}
+
+		// Account for chests that are multinpc
+		NPCComposition composition = npc.getTransformedComposition();
+		return composition != null && TfaChest.getNpcIds().contains(composition.getId());
 	}
 
 	public boolean isMasterClueMethodToSave(Integer itemId)

@@ -327,6 +327,18 @@ public interface ClueSaverConfig extends Config
 		return true;
 	}
 
+	@ConfigItem(
+		keyName = "saveTfaRewardsChests",
+		name = "Save TFA Rewards Chests",
+		description = "Blocks opening TFA reward chests while player is ineligible to receive an elite scroll box",
+		section = eliteSection,
+		position = 7
+	)
+	default boolean saveTfaRewardsChests()
+	{
+		return true;
+	}
+
 	@ConfigSection(name = "Master Clues", description = "Methods that reward master clues", position = 1)
 	String masterSection = "Master Clues";
 
