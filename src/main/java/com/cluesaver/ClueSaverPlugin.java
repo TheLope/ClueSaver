@@ -51,6 +51,7 @@ import net.runelite.api.MenuAction;
 import net.runelite.api.MenuEntry;
 import net.runelite.api.NPC;
 import net.runelite.api.NPCComposition;
+import net.runelite.api.ObjectComposition;
 import net.runelite.api.ObjectID;
 import net.runelite.api.Point;
 import net.runelite.api.Scene;
@@ -806,6 +807,22 @@ public class ClueSaverPlugin extends Plugin
 		return null;
 	}
 
+	// Multilocs are stored on the tile as a base object (e.g. GAUNTLET_CHEST 37341) that displays one of its
+	// impostors (e.g. REWARD_CHEST_36087). Resolve to the currently displayed object so id checks match it.
+	private int visibleObjectId(TileObject tileObject)
+	{
+		ObjectComposition composition = client.getObjectDefinition(tileObject.getId());
+		if (composition != null && composition.getImpostorIds() != null)
+		{
+			ObjectComposition impostor = composition.getImpostor();
+			if (impostor != null)
+			{
+				return impostor.getId();
+			}
+		}
+		return tileObject.getId();
+	}
+
 	public MenuEntry hoveredMenuEntry(final MenuEntry[] menuEntries)
 	{
 		final int menuX = client.getMenuX();
@@ -851,7 +868,7 @@ public class ClueSaverPlugin extends Plugin
 				TileObject tileObject = findTileObject(x, y, id);
 				if (tileObject != null)
 				{
-					return tileObject.getId();
+					return visibleObjectId(tileObject);
 				}
 				break;
 			}
