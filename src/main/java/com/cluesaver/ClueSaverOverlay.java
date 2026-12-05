@@ -85,14 +85,15 @@ public class ClueSaverOverlay extends OverlayPanel
 		int itemId = entry.getItemId();
 		int objectId = plugin.objectIdForEntry(entry);
 
+		boolean eliteObject = objectId != -1 && plugin.isEliteClueMethodToSave(objectId, entry.getOption());
 		boolean tfaChest = plugin.isEliteClueNpcMethodToSave(entry);
 
-		if ((objectId != -1 && plugin.isEliteClueMethodToSave(objectId, entry.getOption()))
+		if (eliteObject
 			|| tfaChest
 			|| plugin.isItemIdMethodToSave(itemId))
 		{
-			// NPCs have no item id to derive a tier from
-			ClueTier tier = tfaChest ? ClueTier.ELITE : plugin.getClueStates().getTierFromItemId(config, itemId);
+			// Objects and NPCs have no item id to derive a tier from
+			ClueTier tier = (eliteObject || tfaChest) ? ClueTier.ELITE : plugin.getClueStates().getTierFromItemId(config, itemId);
 			String tooltipText = plugin.getTierSavingCause(tier);
 
 			if (tooltipText != null)
